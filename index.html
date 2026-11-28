@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 模型 TPS 极速组合对比榜 · Gemini / Claude / GPT</title>
+  <meta name="description" content="Antigravity (Gemini 4)、Claude Desktop (5.5 / Fable 5.2)、OpenAI Codex (GPT-6.2 / 6.1 / 6 / 5.6) 全系模型与思考深度 TPS 速率对比。" />
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --gemini: #2563eb;
+      --gemini-soft: rgba(37, 99, 235, 0.12);
+      --claude: #d97706;
+      --claude-soft: rgba(217, 119, 6, 0.13);
+      --gpt: #10b981;
+      --gpt-soft: rgba(16, 185, 129, 0.13);
+      --accent: #0f172a;
+      --accent-fg: #ffffff;
+      --warn: #b45309;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.04);
+    }
+
+    html.dark {
+      --bg: #0b0f17;
+      --surface: #111827;
+      --surface-2: #1a2333;
+      --border: #263248;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --subtle: #64748b;
+      --gemini: #60a5fa;
+      --gemini-soft: rgba(96, 165, 250, 0.16);
+      --claude: #fbbf24;
+      --claude-soft: rgba(251, 191, 36, 0.16);
+      --gpt: #34d399;
+      --gpt-soft: rgba(52, 211, 153, 0.16);
+      --accent: #f1f5f9;
+      --accent-fg: #0b0f17;
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35), 0 10px 28px rgba(0, 0, 0, 0.3);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 18px 56px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 750;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .btn-ghost {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow);
+    }
+
+    .btn-ghost:hover { background: var(--surface-2); }
+
+    /* Champions Grid */
+    .champions {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .champions { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .champ-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .pill-gemini { background: var(--gemini-soft); color: var(--gemini); }
+    .pill-claude { background: var(--claude-soft); color: var(--claude); }
+    .pill-gpt { background: var(--gpt-soft); color: var(--gpt); }
+    .pill-warn { background: var(--warn-soft); color: var(--warn); }
+    .pill-danger { background: var(--danger-soft); color: var(--danger); }
+    .pill-muted { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+
+    .champ-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 2px 0 4px;
+    }
+
+    .champ-tps {
+      font-size: 24px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      margin: 4px 0 6px;
+    }
+
+    .champ-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .champ-extra {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+    }
+
+    .right-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .input, .select {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--gemini);
+    }
+
+    .toggle-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 13px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-wrap input {
+      accent-color: var(--gpt);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    /* Main Panel Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      margin-right: 4px;
+    }
+
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .bar-row {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: grid;
+      grid-template-columns: minmax(150px, 1.3fr) minmax(120px, 1.5fr) auto;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      color: var(--text);
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .bar-row:hover, .bar-row.selected {
+      background: var(--surface-2);
+      border-color: var(--border);
+    }
+
+    @media (max-width: 600px) {
+      .bar-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+    }
+
+    .model-name {
+      font-size: 13.5px;
+      font-weight: 650;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .model-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .track {
+      position: relative;
+      height: 11px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .bar-row.selected .track {
+      background: var(--surface);
+    }
+
+    .bar-base {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      opacity: 0.32;
+      border-radius: 999px;
+    }
+
+    .bar-range {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-radius: 999px;
+    }
+
+    .bar-mid {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--text);
+      opacity: 0.75;
+    }
+
+    .tps-val {
+      font-size: 13px;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      text-align: right;
+    }
+
+    /* Inspector */
+    .inspector {
+      position: sticky;
+      top: 16px;
+    }
+
+    .kv-list {
+      display: grid;
+      grid-template-columns: 108px 1fr;
+      gap: 8px 10px;
+      font-size: 13px;
+      margin: 14px 0;
+    }
+
+    .kv-k { color: var(--subtle); }
+    .kv-v { font-weight: 550; }
+
+    .thinking-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 12px;
+      font-size: 13px;
+    }
+
+    .thinking-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 8px;
+    }
+
+    .t-pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .t-pill.active {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+    }
+
+    /* Full Matrix Table */
+    .table-card {
+      margin-top: 18px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 740px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    th {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    tr:hover td {
+      background: var(--surface-2);
+    }
+
+    .footer {
+      margin-top: 20px;
+      font-size: 12.5px;
+      color: var(--subtle);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <h1>AI 客户端模型与思考深度 TPS 极速组合榜</h1>
+        <p class="subtitle">覆盖 Antigravity (Gemini 4)、Claude Desktop (5.5 / Fable 5.2)、OpenAI Codex (GPT-6.2 / 6.1 / 6 / 5.6)</p>
+      </div>
+      <button id="themeBtn" class="btn-ghost" type="button">切换深色 / 浅色</button>
+    </header>
+
+    <!-- Top Champions -->
+    <section class="champions" aria-label="各平台最快组合推荐">
+      <article class="card">
+        <div class="champ-head">
+          <span class="pill pill-gemini">Antigravity (agy)</span>
+          <span class="pill pill-muted">4 档思考滑块</span>
+        </div>
+        <div class="champ-title">Gemini 4 Hydrogen + Low</div>
+        <div class="champ-tps" style="color: var(--gemini)">141 – 188 tok/s</div>
+        <p class="champ-desc">滑块拉到最左 <strong>Low</strong>：思考前缀最短，首字与端到端吞吐全列表最快（峰值可达 ~190–200）。</p>
+        <div class="champ-extra">当前截图参考：Hydrogen <code>High</code> 实测 <strong>118.2 tok/s</strong></div>
+      </article>
+
+      <article class="card">
+        <div class="champ-head">
+          <span class="pill pill-claude">Claude Desktop</span>
+          <span class="pill pill-muted">5 档 Effort</span>
+        </div>
+        <div class="champ-title">Haiku 5.5 + Low</div>
+        <div class="champ-tps" style="color: var(--claude)">160 – 255 tok/s</div>
+        <p class="champ-desc">Pro 订阅额度内最快（中位 ~170–190）；把当前的 <code>Sonnet 5.5 + Max</code> 调低可快一个量级。</p>
+        <div class="champ-extra">额外 Credits 极限：<code>Fable 5.2 + Fast Mode</code> 可达 <strong>200–216 tok/s</strong></div>
+      </article>
+
+      <article class="card">
+        <div class="champ-head">
+          <span class="pill pill-gpt">OpenAI Codex (GPT)</span>
+          <span class="pill pill-muted">推理强度 × 速度档位</span>
+        </div>
+        <div class="champ-title">GPT-6 Luna + 轻度 (Low)</div>
+        <div class="champ-tps" style="color: var(--gpt)">149 – 157 tok/s</div>
+        <p class="champ-desc">标准速度（Standard）下 GPT-6 家族原生最快；比当前选中的 <code>GPT-6.2 Astra 高</code> 快 2–3 倍。</p>
+        <div class="champ-extra">开启 <code>Ultrafast</code> 极速：<code>GPT-6.1 Sol</code> 约 <strong>300 tok/s</strong> · <code>GPT-5.6</code> 峰值可达 <strong>750 tok/s</strong></div>
+      </article>
+    </section>
+
+    <!-- Controls -->
+    <section class="controls">
+      <div class="tabs" role="tablist" aria-label="平台筛选">
+        <button class="tab-btn active" data-platform="all">全部平台</button>
+        <button class="tab-btn" data-platform="gemini">Antigravity (Gemini)</button>
+        <button class="tab-btn" data-platform="claude">Claude</button>
+        <button class="tab-btn" data-platform="gpt">Codex (GPT)</button>
+      </div>
+
+      <div class="right-controls">
+        <label class="toggle-wrap" title="是否包含需要额外额度/高阶套餐的 Fast / Ultrafast 极速档">
+          <input id="includeFast" type="checkbox" checked />
+          <span>显示 Fast / Ultrafast 加速档</span>
+        </label>
+        <input id="searchInput" class="input" type="search" placeholder="搜索模型名或特性..." />
+        <select id="sortSelect" class="select" aria-label="排序方式">
+          <option value="max_desc">按峰值 TPS 降序</option>
+          <option value="mid_desc">按中位 TPS 降序</option>
+          <option value="platform">按平台分组</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Main Chart + Inspector -->
+    <section class="main-grid">
+      <div class="card">
+        <div class="panel-head">
+          <h2 class="panel-title">组合速率横条对比（点击或悬停行查看详情）</h2>
+          <div class="legend">
+            <span><span class="dot" style="background: var(--gemini)"></span>Gemini</span>
+            <span><span class="dot" style="background: var(--claude)"></span>Claude</span>
+            <span><span class="dot" style="background: var(--gpt)"></span>GPT (Codex)</span>
+          </div>
+        </div>
+        <div id="barList" class="bar-list"></div>
+      </div>
+
+      <aside class="card inspector" aria-live="polite">
+        <div id="inspectorHead" class="champ-head"></div>
+        <h2 id="inspectorTitle" class="champ-title" style="font-size: 19px;"></h2>
+        <div id="inspectorTps" class="champ-tps"></div>
+        <p id="inspectorNote" class="champ-desc"></p>
+
+        <div class="kv-list" id="inspectorKv"></div>
+
+        <div class="thinking-box">
+          <div style="font-weight: 650;">思考 / 推理强度对体感速度的影响试算</div>
+          <div class="thinking-pills" id="thinkingPills">
+            <button type="button" class="t-pill active" data-effort="low">Low / 轻度</button>
+            <button type="button" class="t-pill" data-effort="medium">Medium / 中</button>
+            <button type="button" class="t-pill" data-effort="high">High / 高</button>
+            <button type="button" class="t-pill" data-effort="max">XHigh / Max</button>
+          </div>
+          <div id="thinkingEffect" style="color: var(--muted); font-size: 12.5px;"></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Complete Reference Table -->
+    <section class="card table-card">
+      <div class="panel-head">
+        <h2 class="panel-title">三平台全量模型与推荐组合明细表</h2>
+        <span style="font-size: 12px; color: var(--muted);">提示：横条图上限标尺随是否开启 Ultrafast 自动缩放</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>平台</th>
+            <th>模型</th>
+            <th>推荐思考 / 速度设置</th>
+            <th>速率区间 (tok/s)</th>
+            <th>状态 / 计费提醒</th>
+            <th>定位</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </section>
+
+    <footer class="footer">
+      <span>数据来源：用户桌面端截图实测（Antigravity / Claude Pro / Codex）及公开 API 基准（Artificial Analysis、OpenRouter、官方发布文档，截至 2026-11-29）。</span>
+      <span>提示：推理等级主要决定“先想多久（TTFT）”，模型本身与 Fast/Ultrafast 通道主要决定“每秒吐多少字（Decode tok/s）”。</span>
+    </footer>
+  </div>
+
+  <script>
+    const MODELS = [
+      // GPT / Codex
+      {
+        id: "gpt-56-sol-ultra",
+        platform: "gpt",
+        platformLabel: "Codex (GPT)",
+        name: "GPT-5.6 Sol",
+        combo: "轻度(Low) + Ultrafast",
+        tier: "fast",
+        min: 300, max: 750, mid: 520,
+        tpsText: "最高 ~750 tok/s",
+        status: "需 Ultrafast / 特定硬件",
+        statusTone: "warn",
+        effortRange: "轻度 / 中 / 高 / 极高 / Max",
+        speedModes: "Standard (~69.5) / Ultrafast (Cerebras 最高 ~750)",
+        role: "极限秒出代码 / 实时补全",
+        note: "GPT-5.6 世代配合 Cerebras 等 Ultrafast 专属硬件推理通道时，峰值宣传与特定工作流可达 ~750 tok/s；标准模式 P50 约 69.5 tok/s。"
+      },
+      {
+        id: "gpt-61-sol-ultra",
+        platform: "gpt",
+        platformLabel: "Codex (GPT)",
+        name: "GPT-6.1 Sol",
+        combo: "轻度(Low) + Ultrafast",
+        tier: "fast",
+        min: 180, max: 300, mid: 260,
+        tpsText: "最高 ~300 tok/s",
+        status: "需 Ultrafast 倍率额度",
+        statusTone: "warn",
+        effortRange: "轻度 / 中(默认) / 高 / 极高 / Max",
+        speedModes: "Standard (22–41 / 40–104) / Ultrafast (~300)",
+        role: "高速长上下文开发（500K 窗口）",
+        note: "截图配置页中的 GPT-6.1 Sol 上下文窗口为 500,000。标准速度偏稳健，开启 Ultrafast 后可拉升到 ~300 tok/s。"
+      },
+      {
+        id: "claude-haiku-55",
+        platform: "claude",
+        platformLabel: "Claude",
+        name: "Claude Haiku 5.5",
+        combo: "Effort: Low",
+        tier: "standard",
+        min: 160, max: 255, mid: 185,
+        tpsText: "160 – 255 tok/s",
+        status: "Pro 订阅内最快",
+        statusTone: "gpt",
+        effortRange: "Low / Medium(默认) / High / Xhigh / Max",
+        speedModes: "Standard（自带高速架构）",
+        role: "日常快问快答 / 检索 / 轻量修改",
+        note: "Anthropic 5.5 家族中默认最快，中位 170–190 tok/s，比上代 Haiku 4.5 快 2–3 倍；把 Effort 设成 Low 首字延迟极低。"
+      },
+      {
+        id: "claude-fable-52-fast",
+        platform: "claude",
+        platformLabel: "Claude",
+        name: "Claude Fable 5.2",
+        combo: "Fast Mode + Low",
+        tier: "fast",
+        min: 200, max: 216, mid: 208,
+        tpsText: "200 – 216 tok/s",
+        status: "需 Usage Credits (2×)",
+        statusTone: "warn",
+        effortRange: "自适应思考 / Effort 可调",
+        speedModes: "Standard (78–90) / Fast Mode (最高 2.5×)",
+        role: "高智商模型下的极速输出",
+        note: "截图菜单标有 Requires usage credits。开启 Fast Mode 最高提速 2.5×（200–216 tok/s），但按标准价格 2 倍计费（$16/$80 per 1M）。"
+      },
+      {
+        id: "gemini-4-hydrogen-low",
+        platform: "gemini",
+        platformLabel: "Antigravity",
+        name: "Gemini 4 Hydrogen",
+        combo: "推理等级: Low",
+        tier: "standard",
+        min: 141, max: 188, mid: 165,
+        tpsText: "141 – 188 tok/s",
+        status: "agy 订阅内最快",
+        statusTone: "gemini",
+        effortRange: "Low / Medium / High(默认) / XHigh",
+        speedModes: "原生高吞吐 TPU 架构（峰值 ~190–200）",
+        role: "Antigravity 高速执行主力",
+        note: "Google 新一代高吞吐主力模型，端到端任务比 Gemini 3.8 Flash 快约 2.5 倍。将滑块从 High 拉到 Low 可大幅减少思考等待。"
+      },
+      {
+        id: "gpt-6-luna",
+        platform: "gpt",
+        platformLabel: "Codex (GPT)",
+        name: "GPT-6 Luna",
+        combo: "轻度(Low) + 标准",
+        tier: "standard",
+        min: 149, max: 157, mid: 153,
+        tpsText: "149 – 157 tok/s",
+        status: "Codex 标准档最快",
+        statusTone: "gpt",
+        effortRange: "轻度 / 中 / 高 / 极高",
+        speedModes: "Standard（原生低延迟定位）",
+        role: "GPT-6 家族高吞吐轻量主力",
+        note: "专门面向高吞吐、低延迟与低成本设计的 GPT-6 成员；在不开额外加速倍率的情况下，是 Codex 列表里标准速度最快的模型。"
+      },
+      {
+        id: "claude-sonnet-55",
+        platform: "claude",
+        platformLabel: "Claude",
+        name: "Claude Sonnet 5.5",
+        combo: "Low / Medium",
+        tier: "standard",
+        min: 120, max: 153, mid: 136,
+        tpsText: "120 – 153 tok/s",
+        status: "编码平衡首选",
+        statusTone: "claude",
+        effortRange: "Low / Medium / High / Xhigh / Max",
+        speedModes: "Standard（agy 内亦可选，约 115–152）",
+        role: "日常主力开发（速度×智商均衡）",
+        note: "比前代 Sonnet 5 快 30%+。你 Claude 截图当前选的是 Max，日常改为 Low 或 Medium 后等待时间会明显缩短。"
+      },
+      {
+        id: "gpt-62-sol-ultra",
+        platform: "gpt",
+        platformLabel: "Codex (GPT)",
+        name: "GPT-6.2 Sol",
+        combo: "轻度(Low) + Ultrafast",
+        tier: "fast",
+        min: 110, max: 126, mid: 122,
+        tpsText: "~120 – 126+ tok/s",
+        status: "需 Ultrafast (3× 费率)",
+        statusTone: "warn",
+        effortRange: "轻度 / 中 / 高 / 极高 / Max",
+        speedModes: "Standard (35–85) / Fast (1.5×) / Ultrafast (最高 4.5×)",
+        role: "最新代 Sol 极速迭代",
+        note: "OpenAI 文档指出 GPT-6.2 的 Ultrafast 最高可达同模型标准速度 4.5 倍，实测可达 120–126+ tok/s，消耗 3× 额度/费率。"
+      },
+      {
+        id: "gpt-61-terra-fast",
+        platform: "gpt",
+        platformLabel: "Codex (GPT)",
+        name: "GPT-6.1 Terra",
+        combo: "轻度(Low) + Fast",
+        tier: "fast",
+        min: 80, max: 150, mid: 115,
+        tpsText: "80 – 150 tok/s",
+        status: "加速路由实测",
+        statusTone: "warn",
+        effortRange: "轻度 / 中 / 高 / 极高 / Max",
+        speedModes: "Standard (62–80) / Fast 路由 (80–150)",
+        role: "中大型工程均衡执行",
+        note: "标准档 62–80 tok/s，在优化/快速路由下可达 80–150 tok/s。"
+      },
+      {
+        id: "gemini-4-hydrogen-high",
+        platform: "gemini",
+        platformLabel: "Antigravity",
+        name: "Gemini 4 Hydrogen (High)",
+        combo: "推理等级: High (截图实测)",
+        tier: "standard",
+        min: 118.2, max: 118.2, mid: 118.2,
+        tpsText: "118.2 tok/s 实测",
+        status: "agy 当前设置",
+        statusTone: "muted",
+        effortRange: "High（默认平衡档）",
+        speedModes: "Turbo · 缓存 92.9%",
+        role: "复杂编码与多步 Agent",
+        note: "你第一张 Antigravity 截图左下/底部显示的当前实测值（118.2 tok/s）。复杂任务很稳，纯追速度建议切 Low。"
+      },
+      {
+        id: "gemini-4-neon",
+        platform: "gemini",
+        platformLabel: "Antigravity",
+        name: "Gemini 4 Neon",
+        combo: "High / XHigh",
+        tier: "standard",
+        min: 110, max: 110, mid: 110,
+        tpsText: "~110 tok/s",
+        status: "深度分析",
+        statusTone: "muted",
+        effortRange: "Low / Medium / High / XHigh",
+        speedModes: "Standard（Xhigh 基准 ~110）",
+        role: "高阶架构与技术分析",
+        note: "定位于更高阶的分析与推理，输出速度约为 Hydrogen 的 2/3，且深思考阶段首字等待更久。"
+      },
+      {
+        id: "claude-opus-55",
+        platform: "claude",
+        platformLabel: "Claude",
+        name: "Claude Opus 5.5",
+        combo: "Low / Medium",
+        tier: "standard",
+        min: 90, max: 117, mid: 104,
+        tpsText: "90 – 117 tok/s",
+        status: "重推理旗舰",
+        statusTone: "muted",
+        effortRange: "Low / Medium / High / Xhigh / Max",
+        speedModes: "Standard（部分云端支持 Fast Mode）",
+        role: "复杂跨文件重构 / 疑难调试",
+        note: "Claude 桌面端与 Antigravity 均可选，默认带自适应思考，智商高但速度明显慢于 Sonnet/Haiku。"
+      },
+      {
+        id: "gpt-56-terra",
+        platform: "gpt",
+        platformLabel: "Codex (GPT)",
+        name: "GPT-5.6 Terra",
+        combo: "轻度(Low) + 标准",
+        tier: "standard",
+        min: 75, max: 120, mid: 88,
+        tpsText: "75 – 100+ tok/s",
+        status: "标准可用",
+        statusTone: "muted",
+        effortRange: "轻度 / 中 / 高 / 极高",
+        speedModes: "Standard (75–100，中位 78–96.8；优化节点 120+)",
+        role: "上代均衡高速执行",
+        note: "相比最新的 6.1/6.2 在纯输出速率上表现不俗，但编码推理上限不如 6.x 系列。"
+      },
+      {
+        id: "gemini-38-flash",
+        platform: "gemini",
+        platformLabel: "Antigravity",
+        name: "Gemini 3.8 Flash",
+        combo: "Medium",
+        tier: "standard",
+        min: 96, max: 96, mid: 96,
+        tpsText: "~96 tok/s",
+        status: "Leaving Soon",
+        statusTone: "danger",
+        effortRange: "Medium",
+        speedModes: "OpenRouter P50 ~96",
+        role: "旧代 Flash（建议迁移 Hydrogen）",
+        note: "在 Antigravity 下拉菜单中已标 Leaving Soon，速率和完成时间均落后于 Hydrogen。"
+      },
+      {
+        id: "gpt-6-sol",
+        platform: "gpt",
+        platformLabel: "Codex (GPT)",
+        name: "GPT-6 Sol",
+        combo: "轻度(Low) + 标准",
+        tier: "standard",
+        min: 70, max: 104, mid: 88,
+        tpsText: "~88 tok/s (40–104)",
+        status: "标准可用",
+        statusTone: "muted",
+        effortRange: "轻度 / 中 / 高 / 极高",
+        speedModes: "Standard (~88)",
+        role: "上代 Sol 通用编码",
+        note: "标准档平均约 88 tok/s，日常可升级到 GPT-6 Luna（更快）或 GPT-6.2 Sol（更强）。"
+      },
+      {
+        id: "claude-haiku-45",
+        platform: "claude",
+        platformLabel: "Claude",
+        name: "Claude Haiku 4.5",
+        combo: "More models 旧版",
+        tier: "standard",
+        min: 75, max: 95, mid: 85,
+        tpsText: "75 – 95 tok/s",
+        status: "已被 5.5 超越",
+        statusTone: "muted",
+        effortRange: "旧版固定思考模式",
+        speedModes: "Standard",
+        role: "历史兼容",
+        note: "吞吐只有 Haiku 5.5 的一半左右，不再建议为追求速度而选择 4.5。"
+      },
+      {
+        id: "claude-fable-52-std",
+        platform: "claude",
+        platformLabel: "Claude",
+        name: "Claude Fable 5.2 (标准)",
+        combo: "Standard Mode",
+        tier: "standard",
+        min: 78, max: 90, mid: 84,
+        tpsText: "78 – 90 tok/s",
+        status: "需 Usage Credits",
+        statusTone: "warn",
+        effortRange: "自适应深度思考",
+        speedModes: "Standard (78–90)",
+        role: "超强智力重推理",
+        note: "不开 Fast Mode 时 Fable 5.2 输出并不快，重点在深层规划而非 TPS。"
+      },
+      {
+        id: "gpt-62-sol-std",
+        platform: "gpt",
+        platformLabel: "Codex (GPT)",
+        name: "GPT-6.2 Sol (标准)",
+        combo: "轻度(Low) + 标准",
+        tier: "standard",
+        min: 58, max: 85, mid: 72,
+        tpsText: "58 – 85 tok/s",
+        status: "标准可用",
+        statusTone: "muted",
+        effortRange: "轻度 / 中 / 高 / 极高 / Max",
+        speedModes: "Standard (部分路由 35–56，基准均值 ~85)",
+        role: "最新代 Sol 均衡编码",
+        note: "标准速度中规中矩，主打最新代代码质量；想要高 TPS 需要切换到 Fast / Ultrafast 或改选 GPT-6 Luna。"
+      },
+      {
+        id: "gpt-6-astra",
+        platform: "gpt",
+        platformLabel: "Codex (GPT)",
+        name: "GPT-6 Astra",
+        combo: "轻度(Low) + 标准",
+        tier: "standard",
+        min: 42, max: 87, mid: 65,
+        tpsText: "42 – 87 tok/s",
+        status: "标准可用",
+        statusTone: "muted",
+        effortRange: "轻度 / 中 / 高 / 极高",
+        speedModes: "Standard",
+        role: "上代 Astra 旗舰推理",
+        note: "重型旗舰路线，吞吐低于 Luna / Sol。"
+      },
+      {
+        id: "claude-fable-51",
+        platform: "claude",
+        platformLabel: "Claude",
+        name: "Claude Fable 5.1",
+        combo: "More models 旧版",
+        tier: "standard",
+        min: 66.4, max: 66.4, mid: 66.4,
+        tpsText: "~66.4 tok/s",
+        status: "已被 5.2 超越",
+        statusTone: "muted",
+        effortRange: "自适应思考",
+        speedModes: "Standard",
+        role: "旧版 Mythos 级模型",
+        note: "比 Fable 5.2 慢约 30%，不建议继续作为主力。"
+      },
+      {
+        id: "gpt-62-astra-std",
+        platform: "gpt",
+        platformLabel: "Codex (GPT)",
+        name: "GPT-6.2 Astra (当前选中)",
+        combo: "高(High) + 标准",
+        tier: "standard",
+        min: 45, max: 65, mid: 58,
+        tpsText: "45 – 65 tok/s",
+        status: "Codex 当前设置",
+        statusTone: "muted",
+        effortRange: "轻度 / 中 / 高(截图当前) / 极高 / Max",
+        speedModes: "Standard（可选 Fast / Ultrafast）",
+        role: "顶尖旗舰深度规划",
+        note: "你 Codex 截图右下角当前是 GPT-6.2 Astra 高。属于旗舰最慢一档但智商最高；若觉得慢可降为 轻度 或换 GPT-6 Luna。"
+      },
+      {
+        id: "gemini-4-argon",
+        platform: "gemini",
+        platformLabel: "Antigravity",
+        name: "Gemini 4 Argon",
+        combo: "Medium",
+        tier: "standard",
+        min: 60, max: 60, mid: 60,
+        tpsText: "~60 tok/s",
+        status: "Leaving Soon",
+        statusTone: "danger",
+        effortRange: "Medium",
+        speedModes: "Standard",
+        role: "老一代前沿推理（即将下线）",
+        note: "Antigravity 菜单标记 Leaving Soon，比 Hydrogen 慢一半以上。"
+      },
+      {
+        id: "gemini-4-carbon",
+        platform: "gemini",
+        platformLabel: "Antigravity",
+        name: "Gemini 4 Carbon",
+        combo: "Medium / High",
+        tier: "standard",
+        min: 20, max: 45, mid: 32,
+        tpsText: "深度验证最慢档",
+        status: "极重长程验证",
+        statusTone: "muted",
+        effortRange: "Low / Medium / High / XHigh",
+        speedModes: "Standard",
+        role: "高可靠复杂工程（不追速度）",
+        note: "刻意用多步内部验证换取极低幻觉率（未公布固定 tok/s 标称，图表中按相对最慢档示意），端到端耗时约 Argon 的 2 倍。"
+      }
+    ];
+
+    const THINKING_DESC = {
+      low: "【Low / 轻度】思考预算压到最低：几乎不先“想半天”，首字延迟（TTFT）最短，端到端有效 TPS 最接近上方标称值，最适合追速度。",
+      medium: "【Medium / 中】默认推荐平衡点：会做适量边界检查，首字稍多等 1–3 秒，但写代码稳定性明显优于 Low。",
+      high: "【High / 高】开启深层推理链：首字等待常拉长到 5–20+ 秒（如图中 Hydrogen High 实测 118.2 tok/s），简单任务会觉得明显变慢。",
+      max: "【XHigh / 极高 / Max】极限思考模式：常先思考几十秒且消耗大量输出 Token，边际收益递减，纯追速度务必避开（如你截图里的 Sonnet 5.5 Max）。"
+    };
+
+    const state = {
+      platform: "all",
+      includeFast: true,
+      search: "",
+      sort: "max_desc",
+      selectedId: "claude-haiku-55",
+      effort: "low"
+    };
+
+    function platformColor(p) {
+      if (p === "gemini") return "var(--gemini)";
+      if (p === "claude") return "var(--claude)";
+      return "var(--gpt)";
+    }
+
+    function platformPillClass(p) {
+      if (p === "gemini") return "pill-gemini";
+      if (p === "claude") return "pill-claude";
+      return "pill-gpt";
+    }
+
+    function statusPillClass(tone) {
+      if (tone === "warn") return "pill-warn";
+      if (tone === "danger") return "pill-danger";
+      if (tone === "gemini") return "pill-gemini";
+      if (tone === "claude") return "pill-claude";
+      if (tone === "gpt") return "pill-gpt";
+      return "pill-muted";
+    }
+
+    function getFiltered() {
+      const q = state.search.trim().toLowerCase();
+      let list = MODELS.filter((m) => {
+        if (state.platform !== "all" && m.platform !== state.platform) return false;
+        if (!state.includeFast && m.tier === "fast") return false;
+        if (q) {
+          const hay = `${m.name} ${m.combo} ${m.platformLabel} ${m.role} ${m.status}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (state.sort === "max_desc") {
+        list.sort((a, b) => b.max - a.max || b.mid - a.mid);
+      } else if (state.sort === "mid_desc") {
+        list.sort((a, b) => b.mid - a.mid || b.max - a.max);
+      } else {
+        const order = { gemini: 1, claude: 2, gpt: 3 };
+        list.sort((a, b) => order[a.platform] - order[b.platform] || b.max - a.max);
+      }
+      return list;
+    }
+
+    function renderInspector(item) {
+      if (!item) {
+        document.getElementById("inspectorHead").innerHTML = "";
+        document.getElementById("inspectorTitle").textContent = "无匹配结果";
+        document.getElementById("inspectorTps").textContent = "-";
+        document.getElementById("inspectorNote").textContent = "尝试清空搜索词或勾选显示加速档。";
+        document.getElementById("inspectorKv").innerHTML = "";
+        return;
+      }
+
+      document.getElementById("inspectorHead").innerHTML = `
+        <span class="pill ${platformPillClass(item.platform)}">${item.platformLabel}</span>
+        <span class="pill ${statusPillClass(item.statusTone)}">${item.status}</span>
+      `;
+      document.getElementById("inspectorTitle").textContent = `${item.name} · ${item.combo}`;
+      document.getElementById("inspectorTps").textContent = item.tpsText;
+      document.getElementById("inspectorTps").style.color = platformColor(item.platform);
+      document.getElementById("inspectorNote").textContent = item.note;
+
+      document.getElementById("inspectorKv").innerHTML = `
+        <div class="kv-k">支持思考档位</div><div class="kv-v">${item.effortRange}</div>
+        <div class="kv-k">速度模式</div><div class="kv-v">${item.speedModes}</div>
+        <div class="kv-k">最佳用途</div><div class="kv-v">${item.role}</div>
+      `;
+      document.getElementById("thinkingEffect").textContent = THINKING_DESC[state.effort];
+    }
+
+    function updateSelectionOnly(list) {
+      const nodes = document.querySelectorAll("#barList > button");
+      nodes.forEach((btn) => {
+        btn.classList.toggle("selected", btn.dataset.id === state.selectedId);
+      });
+      const current = list.find((m) => m.id === state.selectedId) || list[0];
+      renderInspector(current);
+    }
+
+    function renderAll() {
+      const list = getFiltered();
+      if (list.length && !list.some((m) => m.id === state.selectedId)) {
+        state.selectedId = list[0].id;
+      }
+
+      const maxScale = state.includeFast ? Math.max(260, ...list.map((m) => m.max)) : 260;
+
+      const barList = document.getElementById("barList");
+      barList.innerHTML = "";
+
+      if (!list.length) {
+        barList.innerHTML = `<div style="padding: 24px; text-align: center; color: var(--muted); font-size: 13px;">没有匹配的模型组合，请调整筛选条件。</div>`;
+      } else {
+        list.forEach((item) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.dataset.id = item.id;
+          btn.className = "bar-row" + (item.id === state.selectedId ? " selected" : "");
+
+          const color = platformColor(item.platform);
+          const minPct = Math.max(0, Math.min(100, (item.min / maxScale) * 100));
+          const maxPct = Math.max(0, Math.min(100, (item.max / maxScale) * 100));
+          const midPct = Math.max(0, Math.min(100, (item.mid / maxScale) * 100));
+
+          btn.innerHTML = `
+            <div>
+              <div class="model-name">
+                <span>${item.name}</span>
+                <span class="pill ${statusPillClass(item.statusTone)}" style="font-size: 11px; padding: 1px 7px;">${item.status}</span>
+              </div>
+              <div class="model-sub">${item.platformLabel} · ${item.combo}</div>
+            </div>
+            <div class="track" aria-hidden="true">
+              <div class="bar-base" style="width: ${minPct}%; background: ${color};"></div>
+              ${item.max > item.min
+                ? `<div class="bar-range" style="left: ${minPct}%; width: ${Math.max(2, maxPct - minPct)}%; background: ${color};"></div>`
+                : `<div class="bar-range" style="left: 0; width: ${midPct}%; background: ${color};"></div>`
+              }
+              <div class="bar-mid" style="left: ${midPct}%;"></div>
+            </div>
+            <div class="tps-val">${item.tpsText}</div>
+          `;
+
+          btn.addEventListener("mouseenter", () => {
+            state.selectedId = item.id;
+            updateSelectionOnly(list);
+          });
+          btn.addEventListener("click", () => {
+            state.selectedId = item.id;
+            updateSelectionOnly(list);
+          });
+          barList.appendChild(btn);
+        });
+      }
+
+      // Render Table
+      const tbody = document.getElementById("tableBody");
+      tbody.innerHTML = list.map((item) => `
+        <tr>
+          <td><span class="pill ${platformPillClass(item.platform)}">${item.platformLabel}</span></td>
+          <td style="font-weight: 650;">${item.name}</td>
+          <td><code>${item.combo}</code></td>
+          <td style="font-family: ui-monospace, monospace; font-weight: 700;">${item.tpsText}</td>
+          <td><span class="pill ${statusPillClass(item.statusTone)}">${item.status}</span></td>
+          <td style="color: var(--muted);">${item.role}</td>
+        </tr>
+      `).join("");
+
+      const current = list.find((m) => m.id === state.selectedId) || list[0];
+      renderInspector(current);
+    }
+
+    // Event Bindings
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.platform = btn.dataset.platform;
+        renderAll();
+      });
+    });
+
+    document.getElementById("includeFast").addEventListener("change", (e) => {
+      state.includeFast = e.target.checked;
+      renderAll();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      state.search = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById("sortSelect").addEventListener("change", (e) => {
+      state.sort = e.target.value;
+      renderAll();
+    });
+
+    document.querySelectorAll(".t-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll(".t-pill").forEach((p) => p.classList.remove("active"));
+        pill.classList.add("active");
+        state.effort = pill.dataset.effort;
+        document.getElementById("thinkingEffect").textContent = THINKING_DESC[state.effort];
+      });
+    });
+
+    const themeBtn = document.getElementById("themeBtn");
+    if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+      document.documentElement.classList.add("dark");
+    }
+    themeBtn.addEventListener("click", () => {
+      document.documentElement.classList.toggle("dark");
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
