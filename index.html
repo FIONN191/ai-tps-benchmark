@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI 模型 TPS 极速组合对比榜 · Gemini / Claude / GPT</title>
-  <meta name="description" content="Antigravity (Gemini 4)、Claude Desktop (5.5 / Fable 5.2)、OpenAI Codex (GPT-6.2 / 6.1 / 6 / 5.6) 全系模型与思考深度 TPS 速率对比。" />
+  <title>AI 模型 TPS · 平均速率与首字延迟 (TTFT) 对比榜</title>
+  <meta name="description" content="Antigravity (Gemini 4)、Claude Desktop (5.5 / Fable 5.2)、OpenAI Codex (GPT-6.2 / 6.1 / 6 / 5.6) 平均输出速率、峰值 TPS 与首字延迟 (TTFT) 对比。" />
   <style>
     :root {
       --bg: #f6f8fb;
@@ -63,7 +63,7 @@
     }
 
     .container {
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 0 auto;
       padding: 24px 18px 56px;
     }
@@ -74,7 +74,7 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: 16px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     h1 {
@@ -111,10 +111,10 @@
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 14px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
-    @media (max-width: 860px) {
+    @media (max-width: 900px) {
       .champions { grid-template-columns: 1fr; }
     }
 
@@ -154,15 +154,29 @@
     .champ-title {
       font-size: 17px;
       font-weight: 700;
-      margin: 2px 0 4px;
+      margin: 2px 0 6px;
     }
 
-    .champ-tps {
-      font-size: 24px;
+    .champ-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 8px 0;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--surface-2);
+    }
+
+    .metric-label {
+      font-size: 11.5px;
+      color: var(--subtle);
+    }
+
+    .metric-val {
+      font-size: 18px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.02em;
-      margin: 4px 0 6px;
     }
 
     .champ-desc {
@@ -176,6 +190,18 @@
       padding-top: 10px;
       border-top: 1px dashed var(--border);
       font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Notice strip */
+    .callout {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--gemini);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 13px;
       color: var(--muted);
     }
 
@@ -195,7 +221,7 @@
       gap: 6px;
     }
 
-    .tab-btn {
+    .tab-btn, .metric-btn {
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--muted);
@@ -207,7 +233,7 @@
       transition: all 0.15s ease;
     }
 
-    .tab-btn.active {
+    .tab-btn.active, .metric-btn.active {
       background: var(--accent);
       color: var(--accent-fg);
       border-color: var(--accent);
@@ -257,12 +283,12 @@
     /* Main Panel Layout */
     .main-grid {
       display: grid;
-      grid-template-columns: 1.55fr 1fr;
+      grid-template-columns: 1.6fr 1fr;
       gap: 16px;
       align-items: start;
     }
 
-    @media (max-width: 960px) {
+    @media (max-width: 980px) {
       .main-grid { grid-template-columns: 1fr; }
     }
 
@@ -271,7 +297,7 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       padding-bottom: 12px;
       margin-bottom: 10px;
       border-bottom: 1px solid var(--border);
@@ -286,7 +312,7 @@
     .legend {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
       font-size: 12px;
       color: var(--muted);
     }
@@ -313,7 +339,7 @@
       border-radius: 10px;
       padding: 8px 10px;
       display: grid;
-      grid-template-columns: minmax(150px, 1.3fr) minmax(120px, 1.5fr) auto;
+      grid-template-columns: minmax(160px, 1.35fr) minmax(110px, 1.45fr) auto;
       align-items: center;
       gap: 12px;
       cursor: pointer;
@@ -326,7 +352,7 @@
       border-color: var(--border);
     }
 
-    @media (max-width: 600px) {
+    @media (max-width: 640px) {
       .bar-row {
         grid-template-columns: 1fr;
         gap: 6px;
@@ -383,7 +409,12 @@
       bottom: 0;
       width: 2px;
       background: var(--text);
-      opacity: 0.75;
+      opacity: 0.8;
+    }
+
+    .val-stack {
+      text-align: right;
+      white-space: nowrap;
     }
 
     .tps-val {
@@ -391,8 +422,13 @@
       font-weight: 700;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-      text-align: right;
+    }
+
+    .ttft-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
     }
 
     /* Inspector */
@@ -401,12 +437,38 @@
       top: 16px;
     }
 
+    .inspector-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .stat-k {
+      font-size: 11px;
+      color: var(--subtle);
+    }
+
+    .stat-v {
+      font-size: 15px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
     .kv-list {
       display: grid;
-      grid-template-columns: 108px 1fr;
+      grid-template-columns: 104px 1fr;
       gap: 8px 10px;
       font-size: 13px;
-      margin: 14px 0;
+      margin: 12px 0;
     }
 
     .kv-k { color: var(--subtle); }
@@ -455,7 +517,7 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 13px;
-      min-width: 740px;
+      min-width: 860px;
     }
 
     th, td {
@@ -477,6 +539,11 @@
       background: var(--surface-2);
     }
 
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
     .footer {
       margin-top: 20px;
       font-size: 12.5px;
@@ -492,7 +559,7 @@
   <div class="container">
     <header class="topbar">
       <div>
-        <h1>AI 客户端模型与思考深度 TPS 极速组合榜</h1>
+        <h1>AI 模型 TPS · 平均速率与首字延迟 (TTFT) 对比榜</h1>
         <p class="subtitle">覆盖 Antigravity (Gemini 4)、Claude Desktop (5.5 / Fable 5.2)、OpenAI Codex (GPT-6.2 / 6.1 / 6 / 5.6)</p>
       </div>
       <button id="themeBtn" class="btn-ghost" type="button">切换深色 / 浅色</button>
@@ -506,9 +573,18 @@
           <span class="pill pill-muted">4 档思考滑块</span>
         </div>
         <div class="champ-title">Gemini 4 Hydrogen + Low</div>
-        <div class="champ-tps" style="color: var(--gemini)">141 – 188 tok/s</div>
-        <p class="champ-desc">滑块拉到最左 <strong>Low</strong>：思考前缀最短，首字与端到端吞吐全列表最快（峰值可达 ~190–200）。</p>
-        <div class="champ-extra">当前截图参考：Hydrogen <code>High</code> 实测 <strong>118.2 tok/s</strong></div>
+        <div class="champ-metrics">
+          <div>
+            <div class="metric-label">平均输出速率</div>
+            <div class="metric-val" style="color: var(--gemini)">~165 tok/s</div>
+          </div>
+          <div>
+            <div class="metric-label">首答案字延迟 (TTFT)</div>
+            <div class="metric-val">~6.8 s</div>
+          </div>
+        </div>
+        <p class="champ-desc">区间 <strong>141–188 tok/s</strong>；滑块在 <code>High</code>（截图实测 118.2 tok/s）时 TTFT 升至 ~16.6s，<code>XHigh</code> 达 ~45–51s。</p>
+        <div class="champ-extra">小贴士：吐字极快但自带思考前缀，短问答首字不如 Haiku / Luna 快。</div>
       </article>
 
       <article class="card">
@@ -517,9 +593,18 @@
           <span class="pill pill-muted">5 档 Effort</span>
         </div>
         <div class="champ-title">Haiku 5.5 + Low</div>
-        <div class="champ-tps" style="color: var(--claude)">160 – 255 tok/s</div>
-        <p class="champ-desc">Pro 订阅额度内最快（中位 ~170–190）；把当前的 <code>Sonnet 5.5 + Max</code> 调低可快一个量级。</p>
-        <div class="champ-extra">额外 Credits 极限：<code>Fable 5.2 + Fast Mode</code> 可达 <strong>200–216 tok/s</strong></div>
+        <div class="champ-metrics">
+          <div>
+            <div class="metric-label">平均输出速率</div>
+            <div class="metric-val" style="color: var(--claude)">~180 tok/s</div>
+          </div>
+          <div>
+            <div class="metric-label">首字延迟 (TTFT P50)</div>
+            <div class="metric-val">~1.13 s</div>
+          </div>
+        </div>
+        <p class="champ-desc">区间 <strong>160–255 tok/s</strong>；首字延迟与平均吐字在 Pro 订阅内综合表现最佳（<code>Haiku 4.5</code> TTFT ~0.55s 但仅 ~80 tok/s）。</p>
+        <div class="champ-extra">额外 Credits 极限：<code>Fable 5.2 + Fast Mode</code> 均值 <strong>~208 tok/s</strong>，标准 TTFT ~2–3s。</div>
       </article>
 
       <article class="card">
@@ -528,11 +613,24 @@
           <span class="pill pill-muted">推理强度 × 速度档位</span>
         </div>
         <div class="champ-title">GPT-6 Luna + 轻度 (Low)</div>
-        <div class="champ-tps" style="color: var(--gpt)">149 – 157 tok/s</div>
-        <p class="champ-desc">标准速度（Standard）下 GPT-6 家族原生最快；比当前选中的 <code>GPT-6.2 Astra 高</code> 快 2–3 倍。</p>
-        <div class="champ-extra">开启 <code>Ultrafast</code> 极速：<code>GPT-6.1 Sol</code> 约 <strong>300 tok/s</strong> · <code>GPT-5.6</code> 峰值可达 <strong>750 tok/s</strong></div>
+        <div class="champ-metrics">
+          <div>
+            <div class="metric-label">平均输出速率</div>
+            <div class="metric-val" style="color: var(--gpt)">~153 tok/s</div>
+          </div>
+          <div>
+            <div class="metric-label">首字延迟 (TTFT P50)</div>
+            <div class="metric-val">~1.18 s</div>
+          </div>
+        </div>
+        <p class="champ-desc">标准档原生最快（149–157 tok/s）；当前选中的 <code>GPT-6.2 Astra 高</code> 平均仅 ~60 tok/s，深思考 TTFT 显著拉长。</p>
+        <div class="champ-extra">开启 <code>Ultrafast</code>：<code>GPT-6.1 Sol</code> 均值 ~260（峰值 <strong>~300</strong>）· <code>GPT-5.6</code> 峰值 <strong>~750 tok/s</strong>。</div>
       </article>
     </section>
+
+    <div class="callout">
+      <strong>首字延迟（TTFT）口径说明：</strong> 轻量级与标准路由（如 <code>Haiku 5.5</code> ~1.13s、<code>GPT-6 Luna</code> ~1.18s、<code>Sonnet 5.5</code> ~1.4s）通常在 1–2 秒内即开始输出；而深度思考模型（如 <code>Gemini 4 Hydrogen</code> 在 Artificial Analysis 口径下测的是 <strong>Time to First Answer Token</strong>：Low ~6.8s / Med ~12.8s / High ~16.6s / XHigh ~45–51s，<code>GPT-6.1/6.2</code> 开到 High/Max 也会达 30–68s+）会把内部思考时间计入首字等待。
+    </div>
 
     <!-- Controls -->
     <section class="controls">
@@ -544,14 +642,19 @@
       </div>
 
       <div class="right-controls">
+        <div class="tabs" role="tablist" aria-label="图表指标">
+          <button class="metric-btn active" data-metric="tps">平均速率视图 (tok/s)</button>
+          <button class="metric-btn" data-metric="ttft">首字延迟视图 (TTFT)</button>
+        </div>
         <label class="toggle-wrap" title="是否包含需要额外额度/高阶套餐的 Fast / Ultrafast 极速档">
           <input id="includeFast" type="checkbox" checked />
-          <span>显示 Fast / Ultrafast 加速档</span>
+          <span>显示 Fast / Ultrafast</span>
         </label>
         <input id="searchInput" class="input" type="search" placeholder="搜索模型名或特性..." />
         <select id="sortSelect" class="select" aria-label="排序方式">
-          <option value="max_desc">按峰值 TPS 降序</option>
-          <option value="mid_desc">按中位 TPS 降序</option>
+          <option value="avg_desc">按平均速率降序</option>
+          <option value="max_desc">按峰值速率降序</option>
+          <option value="ttft_asc">按首字延迟最短 (TTFT 升序)</option>
           <option value="platform">按平台分组</option>
         </select>
       </div>
@@ -561,7 +664,7 @@
     <section class="main-grid">
       <div class="card">
         <div class="panel-head">
-          <h2 class="panel-title">组合速率横条对比（点击或悬停行查看详情）</h2>
+          <h2 id="chartTitle" class="panel-title">平均输出速率对比（竖线为均值，阴影为区间）</h2>
           <div class="legend">
             <span><span class="dot" style="background: var(--gemini)"></span>Gemini</span>
             <span><span class="dot" style="background: var(--claude)"></span>Claude</span>
@@ -574,13 +677,28 @@
       <aside class="card inspector" aria-live="polite">
         <div id="inspectorHead" class="champ-head"></div>
         <h2 id="inspectorTitle" class="champ-title" style="font-size: 19px;"></h2>
-        <div id="inspectorTps" class="champ-tps"></div>
+
+        <div class="inspector-stats">
+          <div class="stat-box">
+            <div class="stat-k">平均速率</div>
+            <div id="statAvg" class="stat-v"></div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-k">速率区间</div>
+            <div id="statRange" class="stat-v" style="font-size: 13.5px;"></div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-k">首字延迟 (TTFT)</div>
+            <div id="statTtft" class="stat-v"></div>
+          </div>
+        </div>
+
         <p id="inspectorNote" class="champ-desc"></p>
 
         <div class="kv-list" id="inspectorKv"></div>
 
         <div class="thinking-box">
-          <div style="font-weight: 650;">思考 / 推理强度对体感速度的影响试算</div>
+          <div style="font-weight: 650;">思考 / 推理强度对 TTFT 与体感速率的影响</div>
           <div class="thinking-pills" id="thinkingPills">
             <button type="button" class="t-pill active" data-effort="low">Low / 轻度</button>
             <button type="button" class="t-pill" data-effort="medium">Medium / 中</button>
@@ -595,8 +713,8 @@
     <!-- Complete Reference Table -->
     <section class="card table-card">
       <div class="panel-head">
-        <h2 class="panel-title">三平台全量模型与推荐组合明细表</h2>
-        <span style="font-size: 12px; color: var(--muted);">提示：横条图上限标尺随是否开启 Ultrafast 自动缩放</span>
+        <h2 class="panel-title">三平台全量模型：平均速率 / 区间 / 首字延迟明细表</h2>
+        <span style="font-size: 12px; color: var(--muted);">TTFT 随思考档位与上下文长度波动；表中标出标准与极端档范围</span>
       </div>
       <table>
         <thead>
@@ -604,9 +722,10 @@
             <th>平台</th>
             <th>模型</th>
             <th>推荐思考 / 速度设置</th>
-            <th>速率区间 (tok/s)</th>
+            <th>平均速率</th>
+            <th>速率区间</th>
+            <th>首字延迟 (TTFT)</th>
             <th>状态 / 计费提醒</th>
-            <th>定位</th>
           </tr>
         </thead>
         <tbody id="tableBody"></tbody>
@@ -615,13 +734,12 @@
 
     <footer class="footer">
       <span>数据来源：用户桌面端截图实测（Antigravity / Claude Pro / Codex）及公开 API 基准（Artificial Analysis、OpenRouter、官方发布文档，截至 2026-11-29）。</span>
-      <span>提示：推理等级主要决定“先想多久（TTFT）”，模型本身与 Fast/Ultrafast 通道主要决定“每秒吐多少字（Decode tok/s）”。</span>
+      <span>提示：追求“秒开响应”重点看 TTFT；追求“大段代码一次刷完”重点看平均速率与峰值 TPS。</span>
     </footer>
   </div>
 
   <script>
     const MODELS = [
-      // GPT / Codex
       {
         id: "gpt-56-sol-ultra",
         platform: "gpt",
@@ -629,14 +747,18 @@
         name: "GPT-5.6 Sol",
         combo: "轻度(Low) + Ultrafast",
         tier: "fast",
-        min: 300, max: 750, mid: 520,
-        tpsText: "最高 ~750 tok/s",
-        status: "需 Ultrafast / 特定硬件",
+        min: 300, max: 750, avg: 520,
+        avgText: "~520 tok/s",
+        tpsText: "300 – 750",
+        ttftSec: 0.6,
+        ttftMaxSec: 1.5,
+        ttftText: "< 1s (极速通道)",
+        status: "需 Ultrafast / Cerebras",
         statusTone: "warn",
         effortRange: "轻度 / 中 / 高 / 极高 / Max",
-        speedModes: "Standard (~69.5) / Ultrafast (Cerebras 最高 ~750)",
+        speedModes: "Standard (均 ~69.5) / Ultrafast (Cerebras 最高 ~750)",
         role: "极限秒出代码 / 实时补全",
-        note: "GPT-5.6 世代配合 Cerebras 等 Ultrafast 专属硬件推理通道时，峰值宣传与特定工作流可达 ~750 tok/s；标准模式 P50 约 69.5 tok/s。"
+        note: "GPT-5.6 配合 Cerebras 等 Ultrafast 硬件通道时，特定工作流峰值可达 ~750 tok/s，首字响应几乎无感；标准模式 P50 平均约 69.5 tok/s。"
       },
       {
         id: "gpt-61-sol-ultra",
@@ -645,14 +767,38 @@
         name: "GPT-6.1 Sol",
         combo: "轻度(Low) + Ultrafast",
         tier: "fast",
-        min: 180, max: 300, mid: 260,
-        tpsText: "最高 ~300 tok/s",
+        min: 180, max: 300, avg: 260,
+        avgText: "~260 tok/s",
+        tpsText: "180 – 300",
+        ttftSec: 2.4,
+        ttftMaxSec: 57,
+        ttftText: "1.96–2.84s (Low)",
         status: "需 Ultrafast 倍率额度",
         statusTone: "warn",
         effortRange: "轻度 / 中(默认) / 高 / 极高 / Max",
-        speedModes: "Standard (22–41 / 40–104) / Ultrafast (~300)",
+        speedModes: "Standard (均 ~32–80) / Ultrafast (~300)",
         role: "高速长上下文开发（500K 窗口）",
-        note: "截图配置页中的 GPT-6.1 Sol 上下文窗口为 500,000。标准速度偏稳健，开启 Ultrafast 后可拉升到 ~300 tok/s。"
+        note: "低/默认档 TTFT 约 1.96–2.84s；若把推理拉到 High/Max，TTFT 会跳升至 32–57s+。开启 Ultrafast 后输出均速可冲到 ~260–300 tok/s。"
+      },
+      {
+        id: "claude-fable-52-fast",
+        platform: "claude",
+        platformLabel: "Claude",
+        name: "Claude Fable 5.2",
+        combo: "Fast Mode + Low/Med",
+        tier: "fast",
+        min: 200, max: 216, avg: 208,
+        avgText: "~208 tok/s",
+        tpsText: "200 – 216",
+        ttftSec: 2.5,
+        ttftMaxSec: 8,
+        ttftText: "~2.0–3.0s (P50)",
+        status: "需 Usage Credits (2×)",
+        statusTone: "warn",
+        effortRange: "Medium(默认) / High / Max",
+        speedModes: "Standard (均 ~84) / Fast Mode (最高 2.5×)",
+        role: "高智商模型下的极速输出",
+        note: "App 默认 Medium 档 P50 延迟约 2–3s；开启 Fast Mode 后生成速度提速最高 2.5×（均速 ~208 tok/s），按标准 2× 计费（$16/$80 per 1M）。"
       },
       {
         id: "claude-haiku-55",
@@ -661,30 +807,18 @@
         name: "Claude Haiku 5.5",
         combo: "Effort: Low",
         tier: "standard",
-        min: 160, max: 255, mid: 185,
-        tpsText: "160 – 255 tok/s",
+        min: 160, max: 255, avg: 180,
+        avgText: "~180 tok/s",
+        tpsText: "160 – 255",
+        ttftSec: 1.13,
+        ttftMaxSec: 2.5,
+        ttftText: "1.10–1.16s (P50)",
         status: "Pro 订阅内最快",
         statusTone: "gpt",
         effortRange: "Low / Medium(默认) / High / Xhigh / Max",
-        speedModes: "Standard（自带高速架构）",
+        speedModes: "Standard（OpenRouter 均 105–154，主流路由 ~170–190）",
         role: "日常快问快答 / 检索 / 轻量修改",
-        note: "Anthropic 5.5 家族中默认最快，中位 170–190 tok/s，比上代 Haiku 4.5 快 2–3 倍；把 Effort 设成 Low 首字延迟极低。"
-      },
-      {
-        id: "claude-fable-52-fast",
-        platform: "claude",
-        platformLabel: "Claude",
-        name: "Claude Fable 5.2",
-        combo: "Fast Mode + Low",
-        tier: "fast",
-        min: 200, max: 216, mid: 208,
-        tpsText: "200 – 216 tok/s",
-        status: "需 Usage Credits (2×)",
-        statusTone: "warn",
-        effortRange: "自适应思考 / Effort 可调",
-        speedModes: "Standard (78–90) / Fast Mode (最高 2.5×)",
-        role: "高智商模型下的极速输出",
-        note: "截图菜单标有 Requires usage credits。开启 Fast Mode 最高提速 2.5×（200–216 tok/s），但按标准价格 2 倍计费（$16/$80 per 1M）。"
+        note: "Pro 订阅额度内综合体验最快：P50 首字仅约 1.10–1.16s，平均吐字约 170–190 tok/s（峰值 255+）。Effort 选 Low 时延迟最低。"
       },
       {
         id: "gemini-4-hydrogen-low",
@@ -693,14 +827,18 @@
         name: "Gemini 4 Hydrogen",
         combo: "推理等级: Low",
         tier: "standard",
-        min: 141, max: 188, mid: 165,
-        tpsText: "141 – 188 tok/s",
+        min: 141, max: 188, avg: 165,
+        avgText: "~165 tok/s",
+        tpsText: "141 – 188",
+        ttftSec: 6.8,
+        ttftMaxSec: 12.8,
+        ttftText: "~6.8s (首答案字)",
         status: "agy 订阅内最快",
         statusTone: "gemini",
         effortRange: "Low / Medium / High(默认) / XHigh",
-        speedModes: "原生高吞吐 TPU 架构（峰值 ~190–200）",
+        speedModes: "原生高吞吐 TPU（部分节点均值 ~170–180）",
         role: "Antigravity 高速执行主力",
-        note: "Google 新一代高吞吐主力模型，端到端任务比 Gemini 3.8 Flash 快约 2.5 倍。将滑块从 High 拉到 Low 可大幅减少思考等待。"
+        note: "Artificial Analysis 测得首答案字延迟：Low ~6.8s、Med ~12.8s、High ~16.6s、Xhigh ~44.9–51.3s。吐字一旦开始均速极高（~165–180 tok/s）。"
       },
       {
         id: "gpt-6-luna",
@@ -709,14 +847,18 @@
         name: "GPT-6 Luna",
         combo: "轻度(Low) + 标准",
         tier: "standard",
-        min: 149, max: 157, mid: 153,
-        tpsText: "149 – 157 tok/s",
+        min: 149, max: 157, avg: 153,
+        avgText: "~153 tok/s",
+        tpsText: "149 – 157",
+        ttftSec: 1.18,
+        ttftMaxSec: 2.2,
+        ttftText: "1.1–1.2s (P50)",
         status: "Codex 标准档最快",
         statusTone: "gpt",
         effortRange: "轻度 / 中 / 高 / 极高",
-        speedModes: "Standard（原生低延迟定位）",
+        speedModes: "Standard（原生低延迟架构）",
         role: "GPT-6 家族高吞吐轻量主力",
-        note: "专门面向高吞吐、低延迟与低成本设计的 GPT-6 成员；在不开额外加速倍率的情况下，是 Codex 列表里标准速度最快的模型。"
+        note: "P50 首字延迟仅 ~1.18s（1,179 ms），平均输出速率 ~153 tok/s，是 Codex 标准速度下“首字快 + 吐字快”的双料冠军。"
       },
       {
         id: "claude-sonnet-55",
@@ -725,46 +867,38 @@
         name: "Claude Sonnet 5.5",
         combo: "Low / Medium",
         tier: "standard",
-        min: 120, max: 153, mid: 136,
-        tpsText: "120 – 153 tok/s",
+        min: 120, max: 153, avg: 136,
+        avgText: "~136 tok/s",
+        tpsText: "120 – 153",
+        ttftSec: 1.4,
+        ttftMaxSec: 4.5,
+        ttftText: "1.3–1.5s (标准)",
         status: "编码平衡首选",
         statusTone: "claude",
         effortRange: "Low / Medium / High / Xhigh / Max",
         speedModes: "Standard（agy 内亦可选，约 115–152）",
         role: "日常主力开发（速度×智商均衡）",
-        note: "比前代 Sonnet 5 快 30%+。你 Claude 截图当前选的是 Max，日常改为 Low 或 Medium 后等待时间会明显缩短。"
+        note: "标准交互下 TTFT 仅 ~1.3–1.5s，平均吐字 ~130–145 tok/s。建议把截图里的 Max 改为 Low 或 Medium 以免思考前缀拉长等待。"
       },
       {
         id: "gpt-62-sol-ultra",
         platform: "gpt",
         platformLabel: "Codex (GPT)",
-        name: "GPT-6.2 Sol",
+        name: "GPT-6.2 Sol (Ultrafast)",
         combo: "轻度(Low) + Ultrafast",
         tier: "fast",
-        min: 110, max: 126, mid: 122,
-        tpsText: "~120 – 126+ tok/s",
+        min: 110, max: 146, avg: 124,
+        avgText: "~124 tok/s",
+        tpsText: "110 – 146",
+        ttftSec: 1.9,
+        ttftMaxSec: 68,
+        ttftText: "1.75–2.1s (中位)",
         status: "需 Ultrafast (3× 费率)",
         statusTone: "warn",
         effortRange: "轻度 / 中 / 高 / 极高 / Max",
-        speedModes: "Standard (35–85) / Fast (1.5×) / Ultrafast (最高 4.5×)",
+        speedModes: "Standard (均 ~85) / Fast (1.5×) / Ultrafast (最高 4.5×)",
         role: "最新代 Sol 极速迭代",
-        note: "OpenAI 文档指出 GPT-6.2 的 Ultrafast 最高可达同模型标准速度 4.5 倍，实测可达 120–126+ tok/s，消耗 3× 额度/费率。"
-      },
-      {
-        id: "gpt-61-terra-fast",
-        platform: "gpt",
-        platformLabel: "Codex (GPT)",
-        name: "GPT-6.1 Terra",
-        combo: "轻度(Low) + Fast",
-        tier: "fast",
-        min: 80, max: 150, mid: 115,
-        tpsText: "80 – 150 tok/s",
-        status: "加速路由实测",
-        statusTone: "warn",
-        effortRange: "轻度 / 中 / 高 / 极高 / Max",
-        speedModes: "Standard (62–80) / Fast 路由 (80–150)",
-        role: "中大型工程均衡执行",
-        note: "标准档 62–80 tok/s，在优化/快速路由下可达 80–150 tok/s。"
+        note: "中位 TTFT 约 1.75–2.1s（若开到 Max 思考可达 ~68s+）；Ultrafast 输出速率比标准档最高快 4.5×，实测可达 ~120–146 tok/s。"
       },
       {
         id: "gemini-4-hydrogen-high",
@@ -773,14 +907,38 @@
         name: "Gemini 4 Hydrogen (High)",
         combo: "推理等级: High (截图实测)",
         tier: "standard",
-        min: 118.2, max: 118.2, mid: 118.2,
-        tpsText: "118.2 tok/s 实测",
+        min: 118.2, max: 164, avg: 118.2,
+        avgText: "118.2 tok/s 实测",
+        tpsText: "118.2 – 164",
+        ttftSec: 16.6,
+        ttftMaxSec: 51.3,
+        ttftText: "~16.6s (High 首答案)",
         status: "agy 当前设置",
         statusTone: "muted",
-        effortRange: "High（默认平衡档）",
+        effortRange: "High（截图当前）/ XHigh (~45–51s TTFT)",
         speedModes: "Turbo · 缓存 92.9%",
         role: "复杂编码与多步 Agent",
-        note: "你第一张 Antigravity 截图左下/底部显示的当前实测值（118.2 tok/s）。复杂任务很稳，纯追速度建议切 Low。"
+        note: "你第一张 Antigravity 截图实测速率 118.2 tok/s。High 档首答案字平均等 ~16.6s，比 Low（~6.8s）多出近 10 秒思考时间。"
+      },
+      {
+        id: "gpt-61-terra-fast",
+        platform: "gpt",
+        platformLabel: "Codex (GPT)",
+        name: "GPT-6.1 Terra",
+        combo: "轻度(Low) + Fast",
+        tier: "fast",
+        min: 80, max: 150, avg: 115,
+        avgText: "~115 tok/s",
+        tpsText: "80 – 150",
+        ttftSec: 2.2,
+        ttftMaxSec: 15,
+        ttftText: "~2–3s (估 / 轻量)",
+        status: "加速路由实测",
+        statusTone: "warn",
+        effortRange: "轻度 / 中 / 高 / 极高 / Max",
+        speedModes: "Standard (均 ~71) / Fast 路由 (80–150)",
+        role: "中大型工程均衡执行",
+        note: "标准档约 62–80 tok/s，优化路由或加速通道下可达 80–150 tok/s。"
       },
       {
         id: "gemini-4-neon",
@@ -789,14 +947,18 @@
         name: "Gemini 4 Neon",
         combo: "High / XHigh",
         tier: "standard",
-        min: 110, max: 110, mid: 110,
-        tpsText: "~110 tok/s",
+        min: 100, max: 120, avg: 110,
+        avgText: "~110 tok/s",
+        tpsText: "100 – 120",
+        ttftSec: 20,
+        ttftMaxSec: 56.5,
+        ttftText: "~56.5s (XHigh)",
         status: "深度分析",
         statusTone: "muted",
         effortRange: "Low / Medium / High / XHigh",
         speedModes: "Standard（Xhigh 基准 ~110）",
         role: "高阶架构与技术分析",
-        note: "定位于更高阶的分析与推理，输出速度约为 Hydrogen 的 2/3，且深思考阶段首字等待更久。"
+        note: "Xhigh 基准输出约 110 tok/s，首答案字 TTFT 约 56.5s，整体比 Hydrogen 慢约 1.4–1.5 倍。"
       },
       {
         id: "claude-opus-55",
@@ -805,30 +967,18 @@
         name: "Claude Opus 5.5",
         combo: "Low / Medium",
         tier: "standard",
-        min: 90, max: 117, mid: 104,
-        tpsText: "90 – 117 tok/s",
+        min: 90, max: 117, avg: 103,
+        avgText: "~103 tok/s",
+        tpsText: "90 – 117",
+        ttftSec: 3.1,
+        ttftMaxSec: 10,
+        ttftText: "2.7–3.5s (标准)",
         status: "重推理旗舰",
         statusTone: "muted",
         effortRange: "Low / Medium / High / Xhigh / Max",
-        speedModes: "Standard（部分云端支持 Fast Mode）",
+        speedModes: "Standard（Fast Mode 仅提速吐字，对 TTFT 改善有限）",
         role: "复杂跨文件重构 / 疑难调试",
-        note: "Claude 桌面端与 Antigravity 均可选，默认带自适应思考，智商高但速度明显慢于 Sonnet/Haiku。"
-      },
-      {
-        id: "gpt-56-terra",
-        platform: "gpt",
-        platformLabel: "Codex (GPT)",
-        name: "GPT-5.6 Terra",
-        combo: "轻度(Low) + 标准",
-        tier: "standard",
-        min: 75, max: 120, mid: 88,
-        tpsText: "75 – 100+ tok/s",
-        status: "标准可用",
-        statusTone: "muted",
-        effortRange: "轻度 / 中 / 高 / 极高",
-        speedModes: "Standard (75–100，中位 78–96.8；优化节点 120+)",
-        role: "上代均衡高速执行",
-        note: "相比最新的 6.1/6.2 在纯输出速率上表现不俗，但编码推理上限不如 6.x 系列。"
+        note: "标准 TTFT 约 2.7–3.5s，均速约 100–115 tok/s。即便开启 Fast Mode 提高后段吐字速度，前置规划耗时仍决定了起步较慢。"
       },
       {
         id: "gemini-38-flash",
@@ -837,14 +987,38 @@
         name: "Gemini 3.8 Flash",
         combo: "Medium",
         tier: "standard",
-        min: 96, max: 96, mid: 96,
-        tpsText: "~96 tok/s",
+        min: 85, max: 110, avg: 96,
+        avgText: "~96 tok/s",
+        tpsText: "85 – 110",
+        ttftSec: 1.84,
+        ttftMaxSec: 4,
+        ttftText: "~1.84s (P50)",
         status: "Leaving Soon",
         statusTone: "danger",
         effortRange: "Medium",
         speedModes: "OpenRouter P50 ~96",
-        role: "旧代 Flash（建议迁移 Hydrogen）",
-        note: "在 Antigravity 下拉菜单中已标 Leaving Soon，速率和完成时间均落后于 Hydrogen。"
+        role: "旧代 Flash（即将下线）",
+        note: "P50 TTFT 约 1.84s，平均输出约 96 tok/s；在 agy 已标记 Leaving Soon，建议迁移到 Hydrogen。"
+      },
+      {
+        id: "gpt-56-terra",
+        platform: "gpt",
+        platformLabel: "Codex (GPT)",
+        name: "GPT-5.6 Terra",
+        combo: "轻度(Low) + 标准",
+        tier: "standard",
+        min: 75, max: 120, avg: 88,
+        avgText: "~88 tok/s",
+        tpsText: "75 – 120",
+        ttftSec: 1.85,
+        ttftMaxSec: 90,
+        ttftText: "1.1–2.6s (轻度)",
+        status: "标准可用",
+        statusTone: "muted",
+        effortRange: "轻度 / 中 / 高 / 极高",
+        speedModes: "Standard (中位 78–96.8；优化节点 120+)",
+        role: "上代均衡高速执行",
+        note: "轻度配置下 TTFT 约 1.1–2.6s，均速 ~78–96.8 tok/s；但如果切到 Max 基准，TTFT 会暴涨到 90s+。"
       },
       {
         id: "gpt-6-sol",
@@ -853,30 +1027,18 @@
         name: "GPT-6 Sol",
         combo: "轻度(Low) + 标准",
         tier: "standard",
-        min: 70, max: 104, mid: 88,
-        tpsText: "~88 tok/s (40–104)",
+        min: 70, max: 104, avg: 88,
+        avgText: "~88 tok/s",
+        tpsText: "40 – 104",
+        ttftSec: 2.2,
+        ttftMaxSec: 12,
+        ttftText: "~2–4s (中低档)",
         status: "标准可用",
         statusTone: "muted",
         effortRange: "轻度 / 中 / 高 / 极高",
         speedModes: "Standard (~88)",
         role: "上代 Sol 通用编码",
-        note: "标准档平均约 88 tok/s，日常可升级到 GPT-6 Luna（更快）或 GPT-6.2 Sol（更强）。"
-      },
-      {
-        id: "claude-haiku-45",
-        platform: "claude",
-        platformLabel: "Claude",
-        name: "Claude Haiku 4.5",
-        combo: "More models 旧版",
-        tier: "standard",
-        min: 75, max: 95, mid: 85,
-        tpsText: "75 – 95 tok/s",
-        status: "已被 5.5 超越",
-        statusTone: "muted",
-        effortRange: "旧版固定思考模式",
-        speedModes: "Standard",
-        role: "历史兼容",
-        note: "吞吐只有 Haiku 5.5 的一半左右，不再建议为追求速度而选择 4.5。"
+        note: "平均输出约 88 tok/s，速度不及 GPT-6 Luna。"
       },
       {
         id: "claude-fable-52-std",
@@ -885,14 +1047,38 @@
         name: "Claude Fable 5.2 (标准)",
         combo: "Standard Mode",
         tier: "standard",
-        min: 78, max: 90, mid: 84,
-        tpsText: "78 – 90 tok/s",
+        min: 78, max: 90, avg: 84,
+        avgText: "~84 tok/s",
+        tpsText: "78 – 90",
+        ttftSec: 2.5,
+        ttftMaxSec: 12,
+        ttftText: "~2.0–3.0s (P50)",
         status: "需 Usage Credits",
         statusTone: "warn",
-        effortRange: "自适应深度思考",
+        effortRange: "Medium(默认) / High / Max",
         speedModes: "Standard (78–90)",
         role: "超强智力重推理",
-        note: "不开 Fast Mode 时 Fable 5.2 输出并不快，重点在深层规划而非 TPS。"
+        note: "不开 Fast Mode 时平均仅 ~84 tok/s；比上代 Fable 5.1 快约 30%，首字等待在 Medium 默认下约 2–3s。"
+      },
+      {
+        id: "claude-haiku-45",
+        platform: "claude",
+        platformLabel: "Claude",
+        name: "Claude Haiku 4.5",
+        combo: "More models 旧版",
+        tier: "standard",
+        min: 75, max: 95, avg: 80,
+        avgText: "~80 tok/s",
+        tpsText: "75 – 95",
+        ttftSec: 0.55,
+        ttftMaxSec: 1.0,
+        ttftText: "~0.55s (P50)",
+        status: "TTFT 极快 / 均速旧",
+        statusTone: "muted",
+        effortRange: "旧版固定思考模式",
+        speedModes: "Standard",
+        role: "极短首字响应 / 历史兼容",
+        note: "因为无复杂自适应思考，OpenRouter P50 首字延迟仅 ~0.55s（全场最短之一），但后段吐字均速只有 ~80 tok/s，不到 Haiku 5.5 的一半。"
       },
       {
         id: "gpt-62-sol-std",
@@ -901,30 +1087,18 @@
         name: "GPT-6.2 Sol (标准)",
         combo: "轻度(Low) + 标准",
         tier: "standard",
-        min: 58, max: 85, mid: 72,
-        tpsText: "58 – 85 tok/s",
+        min: 58, max: 85, avg: 78,
+        avgText: "~78 tok/s",
+        tpsText: "58 – 85",
+        ttftSec: 1.9,
+        ttftMaxSec: 68,
+        ttftText: "1.75–2.1s (中位)",
         status: "标准可用",
         statusTone: "muted",
         effortRange: "轻度 / 中 / 高 / 极高 / Max",
         speedModes: "Standard (部分路由 35–56，基准均值 ~85)",
         role: "最新代 Sol 均衡编码",
-        note: "标准速度中规中矩，主打最新代代码质量；想要高 TPS 需要切换到 Fast / Ultrafast 或改选 GPT-6 Luna。"
-      },
-      {
-        id: "gpt-6-astra",
-        platform: "gpt",
-        platformLabel: "Codex (GPT)",
-        name: "GPT-6 Astra",
-        combo: "轻度(Low) + 标准",
-        tier: "standard",
-        min: 42, max: 87, mid: 65,
-        tpsText: "42 – 87 tok/s",
-        status: "标准可用",
-        statusTone: "muted",
-        effortRange: "轻度 / 中 / 高 / 极高",
-        speedModes: "Standard",
-        role: "上代 Astra 旗舰推理",
-        note: "重型旗舰路线，吞吐低于 Luna / Sol。"
+        note: "标准档中位 TTFT 约 1.75–2.1s，均速约 78–85 tok/s；开 Max 思考 TTFT 可拉到 ~68s+。"
       },
       {
         id: "claude-fable-51",
@@ -933,14 +1107,38 @@
         name: "Claude Fable 5.1",
         combo: "More models 旧版",
         tier: "standard",
-        min: 66.4, max: 66.4, mid: 66.4,
-        tpsText: "~66.4 tok/s",
+        min: 60, max: 72, avg: 66.4,
+        avgText: "~66.4 tok/s",
+        tpsText: "60 – 72",
+        ttftSec: 3.5,
+        ttftMaxSec: 15,
+        ttftText: "~3–5s+",
         status: "已被 5.2 超越",
         statusTone: "muted",
         effortRange: "自适应思考",
         speedModes: "Standard",
         role: "旧版 Mythos 级模型",
-        note: "比 Fable 5.2 慢约 30%，不建议继续作为主力。"
+        note: "均速约 66.4 tok/s，比 Fable 5.2 慢约 30%。"
+      },
+      {
+        id: "gpt-6-astra",
+        platform: "gpt",
+        platformLabel: "Codex (GPT)",
+        name: "GPT-6 Astra",
+        combo: "轻度(Low) + 标准",
+        tier: "standard",
+        min: 42, max: 87, avg: 65,
+        avgText: "~65 tok/s",
+        tpsText: "42 – 87",
+        ttftSec: 3.0,
+        ttftMaxSec: 25,
+        ttftText: "~2–6s (标准)",
+        status: "标准可用",
+        statusTone: "muted",
+        effortRange: "轻度 / 中 / 高 / 极高",
+        speedModes: "Standard",
+        role: "上代 Astra 旗舰推理",
+        note: "重型旗舰路线，吞吐低于 Luna / Sol。"
       },
       {
         id: "gpt-62-astra-std",
@@ -949,14 +1147,18 @@
         name: "GPT-6.2 Astra (当前选中)",
         combo: "高(High) + 标准",
         tier: "standard",
-        min: 45, max: 65, mid: 58,
-        tpsText: "45 – 65 tok/s",
+        min: 45, max: 65, avg: 60,
+        avgText: "~60 tok/s",
+        tpsText: "45 – 65",
+        ttftSec: 5.5,
+        ttftMaxSec: 9.9,
+        ttftText: "0.5–2.8s (短) / 9.9s (p95)",
         status: "Codex 当前设置",
         statusTone: "muted",
         effortRange: "轻度 / 中 / 高(截图当前) / 极高 / Max",
-        speedModes: "Standard（可选 Fast / Ultrafast）",
+        speedModes: "Standard（Ultrafast 可降 TTFT 最高 42%）",
         role: "顶尖旗舰深度规划",
-        note: "你 Codex 截图右下角当前是 GPT-6.2 Astra 高。属于旗舰最慢一档但智商最高；若觉得慢可降为 轻度 或换 GPT-6 Luna。"
+        note: "你 Codex 截图右下角当前组合。常规请求 TTFT 0.5–2.8s（重负荷 p95 ~9.9s），但若选 高/Max 进行复杂规划思考阶段会更久，且均速仅 ~60 tok/s。"
       },
       {
         id: "gemini-4-argon",
@@ -965,14 +1167,18 @@
         name: "Gemini 4 Argon",
         combo: "Medium",
         tier: "standard",
-        min: 60, max: 60, mid: 60,
-        tpsText: "~60 tok/s",
+        min: 55, max: 65, avg: 60,
+        avgText: "~60 tok/s",
+        tpsText: "55 – 65",
+        ttftSec: 4.68,
+        ttftMaxSec: 12,
+        ttftText: "~4.68s (企业路由)",
         status: "Leaving Soon",
         statusTone: "danger",
         effortRange: "Medium",
         speedModes: "Standard",
         role: "老一代前沿推理（即将下线）",
-        note: "Antigravity 菜单标记 Leaving Soon，比 Hydrogen 慢一半以上。"
+        note: "中位延迟约 4.68s，均速约 60 tok/s；Antigravity 菜单已标记 Leaving Soon。"
       },
       {
         id: "gemini-4-carbon",
@@ -981,29 +1187,34 @@
         name: "Gemini 4 Carbon",
         combo: "Medium / High",
         tier: "standard",
-        min: 20, max: 45, mid: 32,
-        tpsText: "深度验证最慢档",
+        min: 20, max: 45, avg: 32,
+        avgText: "最慢档 (重验证)",
+        tpsText: "未标称固定值",
+        ttftSec: 66,
+        ttftMaxSec: 70,
+        ttftText: "~65–67s+ (高思考)",
         status: "极重长程验证",
         statusTone: "muted",
         effortRange: "Low / Medium / High / XHigh",
-        speedModes: "Standard",
+        speedModes: "Standard（agy 已对 TTFT 做 1.5× 基础设施优化）",
         role: "高可靠复杂工程（不追速度）",
-        note: "刻意用多步内部验证换取极低幻觉率（未公布固定 tok/s 标称，图表中按相对最慢档示意），端到端耗时约 Argon 的 2 倍。"
+        note: "高思考档首答案字延迟常达 ~65–67s+，端到端总耗时约为 Argon 的 2 倍（图表中按相对最慢档示意）。适合极高难度验证。"
       }
     ];
 
     const THINKING_DESC = {
-      low: "【Low / 轻度】思考预算压到最低：几乎不先“想半天”，首字延迟（TTFT）最短，端到端有效 TPS 最接近上方标称值，最适合追速度。",
-      medium: "【Medium / 中】默认推荐平衡点：会做适量边界检查，首字稍多等 1–3 秒，但写代码稳定性明显优于 Low。",
-      high: "【High / 高】开启深层推理链：首字等待常拉长到 5–20+ 秒（如图中 Hydrogen High 实测 118.2 tok/s），简单任务会觉得明显变慢。",
-      max: "【XHigh / 极高 / Max】极限思考模式：常先思考几十秒且消耗大量输出 Token，边际收益递减，纯追速度务必避开（如你截图里的 Sonnet 5.5 Max）。"
+      low: "【Low / 轻度】TTFT 最短：大幅压缩前置内部思考，首字延迟最低（如 Haiku 5.5 ~1.13s、GPT-6 Luna ~1.18s、Hydrogen ~6.8s），端到端体验最流畅。",
+      medium: "【Medium / 中】平衡档：会做适度边界验证，TTFT 比 Low 多等 1–6 秒（如 Hydrogen ~12.8s），适合日常写代码主力。",
+      high: "【High / 高】深推理档：思考前缀明显拉长（Hydrogen ~16.6s，GPT-6.1 High/Max 可达 32–57s+），虽然后段吐字仍快，但“开始说话前”等待感强。",
+      max: "【XHigh / 极高 / Max】极限思考：TTFT 往往飙升到 45–90 秒以上（Hydrogen Xhigh ~45–51s、Carbon ~65–67s+、GPT-6.2 Max ~68s+），纯追速度务必避开。"
     };
 
     const state = {
       platform: "all",
+      metric: "tps", // "tps" | "ttft"
       includeFast: true,
       search: "",
-      sort: "max_desc",
+      sort: "avg_desc",
       selectedId: "claude-haiku-55",
       effort: "low"
     };
@@ -1041,13 +1252,15 @@
         return true;
       });
 
-      if (state.sort === "max_desc") {
-        list.sort((a, b) => b.max - a.max || b.mid - a.mid);
-      } else if (state.sort === "mid_desc") {
-        list.sort((a, b) => b.mid - a.mid || b.max - a.max);
+      if (state.sort === "avg_desc") {
+        list.sort((a, b) => b.avg - a.avg || b.max - a.max);
+      } else if (state.sort === "max_desc") {
+        list.sort((a, b) => b.max - a.max || b.avg - a.avg);
+      } else if (state.sort === "ttft_asc") {
+        list.sort((a, b) => a.ttftSec - b.ttftSec || b.avg - a.avg);
       } else {
         const order = { gemini: 1, claude: 2, gpt: 3 };
-        list.sort((a, b) => order[a.platform] - order[b.platform] || b.max - a.max);
+        list.sort((a, b) => order[a.platform] - order[b.platform] || b.avg - a.avg);
       }
       return list;
     }
@@ -1056,7 +1269,9 @@
       if (!item) {
         document.getElementById("inspectorHead").innerHTML = "";
         document.getElementById("inspectorTitle").textContent = "无匹配结果";
-        document.getElementById("inspectorTps").textContent = "-";
+        document.getElementById("statAvg").textContent = "-";
+        document.getElementById("statRange").textContent = "-";
+        document.getElementById("statTtft").textContent = "-";
         document.getElementById("inspectorNote").textContent = "尝试清空搜索词或勾选显示加速档。";
         document.getElementById("inspectorKv").innerHTML = "";
         return;
@@ -1067,10 +1282,12 @@
         <span class="pill ${statusPillClass(item.statusTone)}">${item.status}</span>
       `;
       document.getElementById("inspectorTitle").textContent = `${item.name} · ${item.combo}`;
-      document.getElementById("inspectorTps").textContent = item.tpsText;
-      document.getElementById("inspectorTps").style.color = platformColor(item.platform);
-      document.getElementById("inspectorNote").textContent = item.note;
+      document.getElementById("statAvg").textContent = item.avgText;
+      document.getElementById("statAvg").style.color = platformColor(item.platform);
+      document.getElementById("statRange").textContent = item.tpsText;
+      document.getElementById("statTtft").textContent = item.ttftText;
 
+      document.getElementById("inspectorNote").textContent = item.note;
       document.getElementById("inspectorKv").innerHTML = `
         <div class="kv-k">支持思考档位</div><div class="kv-v">${item.effortRange}</div>
         <div class="kv-k">速度模式</div><div class="kv-v">${item.speedModes}</div>
@@ -1094,7 +1311,13 @@
         state.selectedId = list[0].id;
       }
 
-      const maxScale = state.includeFast ? Math.max(260, ...list.map((m) => m.max)) : 260;
+      const isTtft = state.metric === "ttft";
+      document.getElementById("chartTitle").textContent = isTtft
+        ? "首字延迟 (TTFT) 对比（越短越快，单位：秒）"
+        : "平均输出速率对比（竖线为均值，阴影为区间，单位：tok/s）";
+
+      const maxTpsScale = state.includeFast ? Math.max(260, ...list.map((m) => m.max)) : 260;
+      const maxTtftScale = Math.max(25, ...list.map((m) => m.ttftSec));
 
       const barList = document.getElementById("barList");
       barList.innerHTML = "";
@@ -1109,9 +1332,30 @@
           btn.className = "bar-row" + (item.id === state.selectedId ? " selected" : "");
 
           const color = platformColor(item.platform);
-          const minPct = Math.max(0, Math.min(100, (item.min / maxScale) * 100));
-          const maxPct = Math.max(0, Math.min(100, (item.max / maxScale) * 100));
-          const midPct = Math.max(0, Math.min(100, (item.mid / maxScale) * 100));
+          let trackHtml = "";
+          let rightTop = "";
+          let rightBottom = "";
+
+          if (!isTtft) {
+            const minPct = Math.max(0, Math.min(100, (item.min / maxTpsScale) * 100));
+            const maxPct = Math.max(0, Math.min(100, (item.max / maxTpsScale) * 100));
+            const avgPct = Math.max(0, Math.min(100, (item.avg / maxTpsScale) * 100));
+            trackHtml = `
+              <div class="bar-base" style="width: ${minPct}%; background: ${color};"></div>
+              ${item.max > item.min
+                ? `<div class="bar-range" style="left: ${minPct}%; width: ${Math.max(2, maxPct - minPct)}%; background: ${color};"></div>`
+                : `<div class="bar-range" style="left: 0; width: ${avgPct}%; background: ${color};"></div>`
+              }
+              <div class="bar-mid" style="left: ${avgPct}%;"></div>
+            `;
+            rightTop = item.avgText;
+            rightBottom = `TTFT: ${item.ttftText}`;
+          } else {
+            const pct = Math.max(2, Math.min(100, (item.ttftSec / maxTtftScale) * 100));
+            trackHtml = `<div class="bar-range" style="left: 0; width: ${pct}%; background: ${color};"></div>`;
+            rightTop = item.ttftText;
+            rightBottom = `均速: ${item.avgText}`;
+          }
 
           btn.innerHTML = `
             <div>
@@ -1121,15 +1365,11 @@
               </div>
               <div class="model-sub">${item.platformLabel} · ${item.combo}</div>
             </div>
-            <div class="track" aria-hidden="true">
-              <div class="bar-base" style="width: ${minPct}%; background: ${color};"></div>
-              ${item.max > item.min
-                ? `<div class="bar-range" style="left: ${minPct}%; width: ${Math.max(2, maxPct - minPct)}%; background: ${color};"></div>`
-                : `<div class="bar-range" style="left: 0; width: ${midPct}%; background: ${color};"></div>`
-              }
-              <div class="bar-mid" style="left: ${midPct}%;"></div>
+            <div class="track" aria-hidden="true">${trackHtml}</div>
+            <div class="val-stack">
+              <div class="tps-val">${rightTop}</div>
+              <div class="ttft-sub">${rightBottom}</div>
             </div>
-            <div class="tps-val">${item.tpsText}</div>
           `;
 
           btn.addEventListener("mouseenter", () => {
@@ -1151,9 +1391,10 @@
           <td><span class="pill ${platformPillClass(item.platform)}">${item.platformLabel}</span></td>
           <td style="font-weight: 650;">${item.name}</td>
           <td><code>${item.combo}</code></td>
-          <td style="font-family: ui-monospace, monospace; font-weight: 700;">${item.tpsText}</td>
+          <td class="mono" style="font-weight: 700;">${item.avgText}</td>
+          <td class="mono" style="color: var(--muted);">${item.tpsText} tok/s</td>
+          <td class="mono" style="font-weight: 650;">${item.ttftText}</td>
           <td><span class="pill ${statusPillClass(item.statusTone)}">${item.status}</span></td>
-          <td style="color: var(--muted);">${item.role}</td>
         </tr>
       `).join("");
 
@@ -1167,6 +1408,22 @@
         document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         state.platform = btn.dataset.platform;
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll(".metric-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".metric-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.metric = btn.dataset.metric;
+        if (state.metric === "ttft" && state.sort !== "ttft_asc") {
+          state.sort = "ttft_asc";
+          document.getElementById("sortSelect").value = "ttft_asc";
+        } else if (state.metric === "tps" && state.sort === "ttft_asc") {
+          state.sort = "avg_desc";
+          document.getElementById("sortSelect").value = "avg_desc";
+        }
         renderAll();
       });
     });
